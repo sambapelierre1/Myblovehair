@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Timezone Issue</title>
+</head>
+<body>
+    <h1>Test du problème de fuseau horaire</h1>
+    <div id="results"></div>
+    
+    <script>
+        // Test avec les données exactes de Ghomas Pambou
+        const storedTime = "2025-07-12T08:34:00.000Z"; // Données de la base
+        
+        console.log("=== ANALYSE DU PROBLÈME ===");
+        console.log("Heure stockée en base:", storedTime);
+        
+        const date = new Date(storedTime);
+        console.log("Date object:", date);
+        console.log("getHours():", date.getHours());
+        console.log("getUTCHours():", date.getUTCHours());
+        console.log("Fuseau horaire navigateur:", Intl.DateTimeFormat().resolvedOptions().timeZone);
+        console.log("Offset du navigateur:", date.getTimezoneOffset());
+        
+        // Formatage actuel (problématique)
+        const currentFormat = `${date.getHours()}:${date.getMinutes().toString().padStart(2, '0')}`;
+        console.log("Formatage actuel (getHours):", currentFormat);
+        
+        // Formatage corrigé (UTC)
+        const fixedFormat = `${date.getUTCHours()}:${date.getUTCMinutes().toString().padStart(2, '0')}`;
+        console.log("Formatage corrigé (getUTCHours):", fixedFormat);
+        
+        // Affichage sur la page
+        document.getElementById('results').innerHTML = `
+            <h2>Résultats du test</h2>
+            <p><strong>Heure en base:</strong> ${storedTime}</p>
+            <p><strong>Fuseau navigateur:</strong> ${Intl.DateTimeFormat().resolvedOptions().timeZone}</p>
+            <p><strong>Offset navigateur:</strong> ${date.getTimezoneOffset()} minutes</p>
+            <p><strong>Avec getHours() (problème):</strong> ${currentFormat}</p>
+            <p><strong>Avec getUTCHours() (solution):</strong> ${fixedFormat}</p>
+            <p><strong>Attendu:</strong> 08:34</p>
+            <p><strong>Correct:</strong> ${fixedFormat === '8:34' ? 'OUI' : 'NON'}</p>
+        `;
+    </script>
+</body>
+</html>
